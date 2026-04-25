@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Fraud Detection</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 0; background: #f4f6f9; color: #1a1a2e; }
+    nav { background: #1a1a2e; color: white; padding: 14px 28px; display: flex; align-items: center; gap: 24px; }
+    nav .logo { font-weight: 700; font-size: 16px; letter-spacing: -.02em; }
+    nav a { color: #94a3b8; text-decoration: none; font-size: 14px; }
+    nav a.active, nav a:hover { color: white; }
+    .page { padding: 28px; }
+    h1 { font-size: 22px; font-weight: 600; margin: 0 0 4px; }
+    .sub { color: #64748b; font-size: 14px; margin-bottom: 20px; }
+
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+    .stat { background: white; border-radius: 10px; padding: 16px 20px; border: 1px solid #e2e8f0; }
+    .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #94a3b8; margin-bottom: 4px; }
+    .stat-val { font-size: 28px; font-weight: 700; font-family: ui-monospace, monospace; }
+    .stat-val.red  { color: #dc2626; }
+    .stat-val.green { color: #16a34a; }
+    .stat-val.blue  { color: #2563eb; }
+
+    .pills { margin-bottom: 16px; }
+    .pill { display: inline-block; padding: 5px 14px; margin-right: 6px; border-radius: 999px; background: #e2e8f0; color: #475569; text-decoration: none; font-size: 13px; }
+    .pill.active { background: #1a1a2e; color: white; }
+
+    table { width: 100%; border-collapse: collapse; background: white; border-radius: 10px; overflow: hidden; border: 1px solid #e2e8f0; font-size: 13px; }
+    th { background: #f8fafc; color: #64748b; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; padding: 10px 14px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+    td { padding: 10px 14px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f8fafc; }
+
+    .badge { padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+    .badge.pending      { background: #fef3c7; color: #92400e; }
+    .badge.resolved     { background: #dcfce7; color: #166534; }
+    .badge.false_positive { background: #dbeafe; color: #1e40af; }
+
+    .amount { font-family: ui-monospace, monospace; font-weight: 600; color: #dc2626; }
+    .reason { font-size: 12px; color: #64748b; max-width: 220px; }
+    a { color: #2563eb; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .empty { text-align: center; padding: 48px; color: #94a3b8; }
+    .flag { color: #dc2626; }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="logo">🛡️ Fraud Monitor</div>
+    <a href="/" class="active">Fraud Events</a>
+    <a href="/dlq">Dead Letter Queue</a>
+    <a href="/docs">API Docs</a>
+  </nav>
+
+  <div class="page">
+    <h1>🚨 Fraud Events</h1>
+    <div class="sub">Real-time fraud detection from payment transactions</div>
+
+    <div class="stats">
+      <div class="stat"><div class="stat-label">Total flagged</div><div class="stat-val red">{{ counts.total }}</div></div>
+      <div class="stat"><div class="stat-label">Pending review</div><div class="stat-val red">{{ counts.pending }}</div></div>
+      <div class="stat"><div class="stat-label">Resolved</div><div class="stat-val green">{{ counts.resolved }}</div></div>
+      <div class="stat"><div class="stat-label">False positives</div><div class="stat-val blue">{{ counts.false_positive }}</div></div>
+    </div>
+
+    <div class="pills">
+      <a class="pill {% if status_filter == 'all' %}active{% endif %}"            href="/">All</a>
+      <a class="pill {% if status_filter == 'pending' %}active{% endif %}"        href="/?status=pending">Pending</a>
+      <a class="pill {% if status_filter == 'resolved' %}active{% endif %}"       href="/?status=resolved">Resolved</a>
+      <a class="pill {% if status_filter == 'false_positive' %}active{% endif %}" href="/?status=false_positive">False positive</a>
+    </div>
+
+    {% if rows %}
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th><th>Status</th><th>Transaction</th><th>User</th>
+          <th>Amount</th><th>Country</th><th>Merchant</th><th>Reason</th><th>Flagged at</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <td><a href="/fraud/{{ row.id }}">{{ row.id }}</a></td>
+          <td><span class="badge {{ row.status }}">{{ row.status }}</span></td>
+          <td style="font-family:monospace;font-size:11px">{{ row.transaction_id }}</td>
+          <td>{{ row.user_id }}</td>
+          <td class="amount">{{ row.amount }} {{ row.currency }}</td>
+          <td>{{ row.country }}</td>
+          <td>{{ row.merchant }}</td>
+          <td class="reason">{{ row.fraud_reason }}</td>
+          <td style="font-size:11px;white-space:nowrap">{{ row.flagged_at }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty">No fraud events{% if status_filter != 'all' %} with status "{{ status_filter }}"{% endif %} 🎉</div>
+    {% endif %}
+  </div>
+</body>
+</html>
