@@ -20,21 +20,7 @@ It demonstrates:
 
 ## 🏗️ Architecture
 
-Producer → Kafka (transactions)
-              ↓
-          Consumer
-   (fraud detection engine)
-        ↓           ↓
- valid-events   fraud-events
-                     ↓
-                   DLQ
-                     ↓
-                PostgreSQL
-                     ↓
-                FastAPI UI
-                     ↓
-                  Replay
-
+<img width="242" height="211" alt="image" src="https://github.com/user-attachments/assets/dd12ec27-c35d-47d1-9f1f-b235c82b7200" />
 
 ---
 
@@ -71,3 +57,4 @@ cd fraud-detection-kafka
 docker compose up -d
 http://localhost:8000
 ```
+<img width="940" height="475" alt="image" src="https://github.com/user-attachments/assets/597036b0-28f4-4728-bad7-e796088fb977" />
